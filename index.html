@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>光のTOEICタイマー</title>
+<title>Light TOEIC Timer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter+Tight:wght@300;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('tt-theme');if(t)document.documentElement.dataset.ct=t}catch(e){}</script>
@@ -76,7 +76,7 @@ body.nohelp .legend{display:none}body.nohelp #hint{visibility:hidden}
 <div id="bar"></div>
 <div class="app">
   <div class="top">
-    <h1 data-i18n="title">光のTOEICタイマー</h1>
+    <h1 data-i18n="title">Light TOEIC Timer</h1>
     <button type="button" class="tbtn" id="tbtn" aria-expanded="false" aria-controls="settings" data-i18n="settings">設定</button>
   </div>
   <div class="settings" id="settings" hidden>
@@ -106,7 +106,7 @@ const $=id=>document.getElementById(id);
 const root=document.documentElement,body=document.body;
 let hintKey='hStart',pauseKey='pause',lang='ja',per=20,q=1,times=[],running=false,paused=false,start=0,pausedAt=0,raf=0,wake=null;
 const I18N={
-  ja:{title:'光のTOEICタイマー',settings:'設定',per:'1問',sec:'秒',auto:'時間切れで自動で次へ',help:'説明を表示',color:'色',lang:'言語',go:'余裕',warn:'残り10秒',stop:'残り5秒',blink:'点滅＝時間切れ',q:'問題',start:'スタート',end:'終了',pause:'一時停止',resume:'再開',
+  ja:{title:'Light TOEIC Timer',settings:'設定',per:'1問',sec:'秒',auto:'時間切れで自動で次へ',help:'説明を表示',color:'色',lang:'言語',go:'余裕',warn:'残り10秒',stop:'残り5秒',blink:'点滅＝時間切れ',q:'問題',start:'スタート',end:'終了',pause:'一時停止',resume:'再開',
     hStart:'スタートを押して解き始めよう',hTap:'画面のどこかをタップ（またはスペースキー）で次へ',hPaused:'一時停止中'},
   en:{title:'Light TOEIC Timer',settings:'Settings',per:'Per question',sec:'sec',auto:'Auto-advance when time is up',help:'Show guide text',color:'Color',lang:'Language',go:'Plenty of time',warn:'10 sec left',stop:'5 sec left',blink:'Flashing = time is up',q:'Question',start:'Start',end:'End',pause:'Pause',resume:'Resume',
     hStart:'Press Start to begin',hTap:'Tap anywhere (or press Space) for the next question',hPaused:'Paused'}};

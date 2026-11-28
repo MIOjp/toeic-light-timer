@@ -1,4 +1,4 @@
-# 光のTOEICタイマー
+# Light TOEIC Timer
 
 TOEIC Part 5・6を1問20秒で解く練習用のタイマー。音は出さず、光だけで時間を知らせます。
 
