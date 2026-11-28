@@ -40,8 +40,11 @@ h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
 .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg button{border:0;background:none;padding:0 14px;min-height:38px;border-radius:999px;font-size:14px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
-.themes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 16px 10px;position:relative;z-index:2}
-.themes[hidden]{display:none}
+.themes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.settings[hidden]{display:none}
+.settings{display:grid;gap:8px;justify-items:center;padding:0 16px 12px;position:relative;z-index:2}
+.sgroup{display:grid;gap:4px;justify-items:center}
+.slabel{font-size:12px;color:var(--mute)}
 .tbtn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:13px}
 .tbtn[aria-expanded=true]{color:var(--ink);border-color:var(--ink)}
 .tbtn:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
@@ -72,31 +75,42 @@ body.over #sec{font-weight:700;color:var(--ink)}
 <div id="bar"></div>
 <div class="app">
   <div class="top">
-    <h1>光のTOEICタイマー</h1>
-    <button type="button" class="tbtn" id="tbtn" aria-expanded="false" aria-controls="themes">テーマ</button>
+    <h1 data-i18n="title">光のTOEICタイマー</h1>
+    <button type="button" class="tbtn" id="tbtn" aria-expanded="false" aria-controls="settings" data-i18n="settings">設定</button>
   </div>
   <div class="opts">
-    <label>1問 <input id="per" type="number" min="5" max="120" value="20"> 秒</label>
-    <label><input id="auto" type="checkbox"> 時間切れで自動で次へ</label>
+    <label><span data-i18n="per">1問</span> <input id="per" type="number" min="5" max="120" value="20"> <span data-i18n="sec">秒</span></label>
+    <label><input id="auto" type="checkbox"> <span data-i18n="auto">時間切れで自動で次へ</span></label>
   </div>
-  <div class="themes" id="themes" role="group" aria-label="カラーテーマ" hidden></div>
-  <div class="legend"><span><i style="background:var(--go)"></i>余裕</span><span><i style="background:var(--warn)"></i>残り10秒</span><span><i style="background:var(--stop)"></i>残り5秒</span><span>点滅＝時間切れ</span></div>
+  <div class="settings" id="settings" hidden>
+    <div class="sgroup"><span class="slabel" data-i18n="color">色</span><div class="themes" id="themes" role="group"></div></div>
+    <div class="sgroup"><span class="slabel" data-i18n="lang">言語</span><div class="themes" id="langs" role="group"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">English</button></div></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--go)"></i><span data-i18n="go">余裕</span></span><span><i style="background:var(--warn)"></i><span data-i18n="warn">残り10秒</span></span><span><i style="background:var(--stop)"></i><span data-i18n="stop">残り5秒</span></span><span data-i18n="blink">点滅＝時間切れ</span></div>
   <div class="main" id="tap">
-    <div class="q">問題 <b id="qn">1</b></div>
+    <div class="q"><span data-i18n="q">問題</span> <b id="qn">1</b></div>
     <div id="sec">20</div>
-    <div id="hint">スタートを押して解き始めよう</div>
+    <div id="hint"></div>
   </div>
   <div class="foot">
-    <button class="btn primary" id="go">スタート</button>
-    <button class="btn" id="pause" hidden>一時停止</button>
-    <button class="btn" id="end" hidden>終了</button>
+    <button class="btn primary" id="go" data-i18n="start">スタート</button>
+    <button class="btn" id="pause" hidden></button>
+    <button class="btn" id="end" hidden data-i18n="end">終了</button>
   </div>
 </div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const root=document.documentElement,body=document.body;
-let per=20,q=1,times=[],running=false,paused=false,start=0,pausedAt=0,raf=0,wake=null;
+let hintKey='hStart',pauseKey='pause',lang='ja',per=20,q=1,times=[],running=false,paused=false,start=0,pausedAt=0,raf=0,wake=null;
+const I18N={
+  ja:{title:'光のTOEICタイマー',settings:'設定',per:'1問',sec:'秒',auto:'時間切れで自動で次へ',color:'色',lang:'言語',go:'余裕',warn:'残り10秒',stop:'残り5秒',blink:'点滅＝時間切れ',q:'問題',start:'スタート',end:'終了',pause:'一時停止',resume:'再開',
+    hStart:'スタートを押して解き始めよう',hTap:'画面のどこかをタップ（またはスペースキー）で次へ',hPaused:'一時停止中'},
+  en:{title:'Light TOEIC Timer',settings:'Settings',per:'Per question',sec:'sec',auto:'Auto-advance when time is up',color:'Color',lang:'Language',go:'Plenty of time',warn:'10 sec left',stop:'5 sec left',blink:'Flashing = time is up',q:'Question',start:'Start',end:'End',pause:'Pause',resume:'Resume',
+    hStart:'Press Start to begin',hTap:'Tap anywhere (or press Space) for the next question',hPaused:'Paused'}};
+const t=k=>I18N[lang][k];
+function setHint(k){hintKey=k;$('hint').textContent=t(k)}
+function setPause(k){pauseKey=k;$('pause').textContent=t(k)}
 const store={get(k,d){try{const v=localStorage.getItem('tt-'+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('tt-'+k,v)}catch(e){}}};
 $('per').value=store.get('per',20);$('auto').checked=store.get('auto','0')==='1';
 $('per').addEventListener('change',()=>{let v=Math.max(5,Math.min(120,+$('per').value||20));$('per').value=v;store.set('per',v);if(!running)reset()});
@@ -109,14 +123,14 @@ function reset(){
   per=+$('per').value||20;q=1;times=[];running=false;paused=false;cancelAnimationFrame(raf);
   body.classList.remove('over');$('qn').textContent=1;$('sec').textContent=per;
   $('bar').style.transform='scaleX(1)';color(per);
-  $('go').hidden=false;$('go').textContent='スタート';$('pause').hidden=true;$('end').hidden=true;
-  $('hint').textContent='スタートを押して解き始めよう';
+  $('go').hidden=false;$('pause').hidden=true;$('end').hidden=true;
+  setHint('hStart');setPause('pause');
 }
 async function lock(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function begin(){
   per=+$('per').value||20;running=true;paused=false;start=performance.now();
-  $('go').hidden=true;$('pause').hidden=false;$('end').hidden=false;$('pause').textContent='一時停止';
-  $('hint').textContent='画面のどこかをタップ（またはスペースキー）で次へ';
+  $('go').hidden=true;$('pause').hidden=false;$('end').hidden=false;setPause('pause');
+  setHint('hTap');
   lock();tick();
 }
 function tick(){
@@ -137,8 +151,8 @@ function next(){
 }
 function togglePause(){
   if(!running)return;
-  if(!paused){paused=true;pausedAt=performance.now();cancelAnimationFrame(raf);$('pause').textContent='再開';$('hint').textContent='一時停止中';}
-  else{paused=false;start+=performance.now()-pausedAt;$('pause').textContent='一時停止';$('hint').textContent='画面のどこかをタップ（またはスペースキー）で次へ';tick();}
+  if(!paused){paused=true;pausedAt=performance.now();cancelAnimationFrame(raf);setPause('resume');setHint('hPaused');}
+  else{paused=false;start+=performance.now()-pausedAt;setPause('pause');setHint('hTap');tick();}
 }
 function finish(){
   try{wake&&wake.release()}catch(e){}
@@ -163,7 +177,16 @@ function setTheme(id){
 $('themes').innerHTML=THEMES.map(([id,name])=>'<button type="button" data-id="'+id+'"><span class="sw" data-ct="'+id+'"><i style="background:var(--go)"></i><i style="background:var(--warn)"></i><i style="background:var(--stop)"></i></span>'+name+'</button>').join('');
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.id)});
 setTheme(store.get('theme','night-blue'));
-$('tbtn').addEventListener('click',()=>{const open=$('themes').hidden;$('themes').hidden=!open;$('tbtn').setAttribute('aria-expanded',open)});
+function setLang(l){
+  lang=I18N[l]?l:'ja';root.lang=lang;store.set('lang',lang);
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.title=t('title');$('themes').setAttribute('aria-label',t('color'));$('langs').setAttribute('aria-label',t('lang'));
+  $('hint').textContent=t(hintKey);$('pause').textContent=t(pauseKey);
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.lang)});
+setLang(store.get('lang','ja'));
+$('tbtn').addEventListener('click',()=>{const open=$('settings').hidden;$('settings').hidden=!open;$('tbtn').setAttribute('aria-expanded',open)});
 reset();
 }
 </script>
