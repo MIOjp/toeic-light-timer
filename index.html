@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bar{position:fixed;left:0;top:0;height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3;transition:background-color .6s}
 /* 光の強さは時間の経過に合わせてスクリプトで少しずつ上げる（--lit） */
 body.over #field{animation:blink .5s steps(1) infinite}
+body.paused #field{animation:none}
 body.over #bar{background:var(--stop)}
 body.snap #field,body.snap #bar{transition:none}
 @keyframes blink{0%{opacity:.85;background:var(--stop)}50%{opacity:.12;background:var(--stop)}}
@@ -130,7 +131,7 @@ function color(left){
   body.style.setProperty('--lit',(.05+.5*p**1.6).toFixed(3));
 }
 function reset(){
-  per=+$('per').value||20;q=1;times=[];running=false;paused=false;cancelAnimationFrame(raf);
+  per=+$('per').value||20;q=1;times=[];running=false;paused=false;body.classList.remove('paused');cancelAnimationFrame(raf);
   body.classList.remove('over');$('qn').textContent=1;$('sec').textContent=per;
   $('bar').style.transform='scaleX(1)';color(per);
   $('go').hidden=false;$('pause').hidden=true;$('end').hidden=true;
@@ -168,8 +169,8 @@ function snap(){
 }
 function togglePause(){
   if(!running)return;
-  if(!paused){paused=true;pausedAt=performance.now();cancelAnimationFrame(raf);setPause('resume');setHint('hPaused');}
-  else{paused=false;start+=performance.now()-pausedAt;setPause('pause');setHint('hTap');tick();}
+  if(!paused){paused=true;body.classList.add('paused');pausedAt=performance.now();cancelAnimationFrame(raf);setPause('resume');setHint('hPaused');}
+  else{paused=false;body.classList.remove('paused');start+=performance.now()-pausedAt;setPause('pause');setHint('hTap');tick();}
 }
 function finish(){
   try{wake&&wake.release()}catch(e){}
