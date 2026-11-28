@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bar{position:fixed;left:0;top:0;height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3;transition:background-color .6s}
 body.over #field{animation:blink .5s steps(1) infinite}
 body.over #bar{background:var(--stop)}
+body.snap #field,body.snap #bar{transition:none}
 @keyframes blink{0%{opacity:.85;background:var(--stop)}50%{opacity:.12;background:var(--stop)}}
 @media(prefers-reduced-motion:reduce){body.over #field{animation:blink 1.2s steps(1) infinite}}
 .top,.main,.foot{position:relative;z-index:2}
@@ -143,16 +144,23 @@ function tick(){
   if(left>0){
     body.classList.remove('over');$('sec').textContent=Math.ceil(left);
     $('bar').style.transform='scaleX('+(left/per)+')';color(left);
+  }else if($('auto').checked){
+    next();
   }else{
     body.classList.add('over');$('sec').textContent='+'+Math.floor(-left);
     $('bar').style.transform='scaleX(0)';
-    if($('auto').checked){next();if(!running)return}
   }
   raf=requestAnimationFrame(tick);
 }
 function next(){
   if(!running||paused)return;
   q++;$('qn').textContent=q;start=performance.now();
+  snap();
+}
+function snap(){
+  body.classList.add('snap');body.classList.remove('over');
+  color(per);$('bar').style.transform='scaleX(1)';$('sec').textContent=per;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('snap')));
 }
 function togglePause(){
   if(!running)return;
