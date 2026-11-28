@@ -41,6 +41,10 @@ h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
 .seg button{border:0;background:none;padding:0 14px;min-height:38px;border-radius:999px;font-size:14px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .themes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 16px 10px;position:relative;z-index:2}
+.themes[hidden]{display:none}
+.tbtn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:13px}
+.tbtn[aria-expanded=true]{color:var(--ink);border-color:var(--ink)}
+.tbtn:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 .themes button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:13px}
 .themes button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:700}
 .themes button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
@@ -59,7 +63,6 @@ body.over #sec{font-weight:700;color:var(--ink)}
 .opts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:14px;color:var(--mute);padding:0 16px 8px;position:relative;z-index:2}
 .opts label{display:flex;align-items:center;gap:6px;min-height:44px}
 .opts input[type=number]{width:64px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.opts input[type=range]{width:110px;accent-color:var(--go)}
 .legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mute);position:relative;z-index:2;padding-bottom:6px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 </style>
@@ -70,13 +73,13 @@ body.over #sec{font-weight:700;color:var(--ink)}
 <div class="app">
   <div class="top">
     <h1>光のTOEICタイマー</h1>
+    <button type="button" class="tbtn" id="tbtn" aria-expanded="false" aria-controls="themes">テーマ</button>
   </div>
   <div class="opts">
     <label>1問 <input id="per" type="number" min="5" max="120" value="20"> 秒</label>
-    <label>光の強さ <input id="lit" type="range" min="5" max="60" value="18"></label>
     <label><input id="auto" type="checkbox"> 時間切れで自動で次へ</label>
   </div>
-  <div class="themes" id="themes" role="group" aria-label="カラーテーマ"></div>
+  <div class="themes" id="themes" role="group" aria-label="カラーテーマ" hidden></div>
   <div class="legend"><span><i style="background:var(--go)"></i>余裕</span><span><i style="background:var(--warn)"></i>残り10秒</span><span><i style="background:var(--stop)"></i>残り5秒</span><span>点滅＝時間切れ</span></div>
   <div class="main" id="tap">
     <div class="q">問題 <b id="qn">1</b></div>
@@ -95,11 +98,8 @@ const $=id=>document.getElementById(id);
 const root=document.documentElement,body=document.body;
 let per=20,q=1,times=[],running=false,paused=false,start=0,pausedAt=0,raf=0,wake=null;
 const store={get(k,d){try{const v=localStorage.getItem('tt-'+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('tt-'+k,v)}catch(e){}}};
-$('per').value=store.get('per',20);$('lit').value=store.get('lit',18);$('auto').checked=store.get('auto','0')==='1';
-function setLit(){root.style.setProperty('--lit',$('lit').value/100)}
-setLit();
+$('per').value=store.get('per',20);$('auto').checked=store.get('auto','0')==='1';
 $('per').addEventListener('change',()=>{let v=Math.max(5,Math.min(120,+$('per').value||20));$('per').value=v;store.set('per',v);if(!running)reset()});
-$('lit').addEventListener('input',()=>{setLit();store.set('lit',$('lit').value)});
 $('auto').addEventListener('change',()=>store.set('auto',$('auto').checked?'1':'0'));
 function color(left){
   const c=left>10?'var(--go)':left>5?'var(--warn)':'var(--stop)';
@@ -163,6 +163,7 @@ function setTheme(id){
 $('themes').innerHTML=THEMES.map(([id,name])=>'<button type="button" data-id="'+id+'"><span class="sw" data-ct="'+id+'"><i style="background:var(--go)"></i><i style="background:var(--warn)"></i><i style="background:var(--stop)"></i></span>'+name+'</button>').join('');
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.id)});
 setTheme(store.get('theme','night-blue'));
+$('tbtn').addEventListener('click',()=>{const open=$('themes').hidden;$('themes').hidden=!open;$('tbtn').setAttribute('aria-expanded',open)});
 reset();
 }
 </script>
