@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光のTOEICタイマー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter+Tight:wght@300;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで集中できる道具。音を出さず、視界の端でも分かる光だけで伝える
+   IDEA: 信号機 — 青→黄→赤と色が変わり、時間切れで点滅する
+   PICTURE: 画面全体が光のフィールド。上端から残り時間の帯が縮む
+   COLOUR and TYPE: 深い夜色の地に、緑青・琥珀・朱の光。Zen Kaku Gothic New + Inter Tight の数字
+   LAYOUT: 上に設定、中央に巨大な残り秒、下に「次へ」。結果は一列の表 */
+:root{color-scheme:dark;--bg:#0d1416;--ink:#eef4f2;--mute:#8fa3a0;--line:#24302f;
+--go:#1fb89a;--warn:#f2a531;--stop:#ef4d3c;--glow:var(--go)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{min-height:100dvh;display:flex;flex-direction:column}
+#field{position:fixed;inset:0;background:var(--glow);opacity:var(--lit,.18);transition:background-color .6s,opacity .6s;pointer-events:none;z-index:0}
+#bar{position:fixed;left:0;top:0;height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3;transition:background-color .6s}
+body.over #field{animation:blink .5s steps(1) infinite}
+body.over #bar{background:var(--stop)}
+@keyframes blink{0%{opacity:.85;background:var(--stop)}50%{opacity:.12;background:var(--stop)}}
+@media(prefers-reduced-motion:reduce){body.over #field{animation:blink 1.2s steps(1) infinite}}
+.top,.main,.foot{position:relative;z-index:2}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:22px max(5vw,16px) 8px}
+h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;padding:0 14px;min-height:38px;border-radius:999px;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#0d1416;font-weight:700}
+.main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 16px;user-select:none;cursor:pointer}
+.q{font-size:17px;color:var(--mute)}
+.q b{color:var(--ink);font-family:"Inter Tight",sans-serif;font-size:22px}
+#sec{font-family:"Inter Tight",sans-serif;font-weight:300;font-size:clamp(120px,34vw,260px);line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
+body.over #sec{font-weight:700;color:#fff}
+#hint{font-size:15px;color:var(--mute);min-height:1.6em}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px 16px 28px}
+.btn{min-height:52px;padding:0 26px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-weight:700;font-size:16px}
+.btn.primary{background:var(--ink);color:#0d1416;border-color:var(--ink);min-width:180px}
+.btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:14px;color:var(--mute);padding:0 16px 8px;position:relative;z-index:2}
+.opts label{display:flex;align-items:center;gap:6px;min-height:44px}
+.opts input[type=number]{width:64px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0d1416;color:var(--ink)}
+.opts input[type=range]{width:110px;accent-color:var(--go)}
+.legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mute);position:relative;z-index:2;padding-bottom:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div id="field"></div>
+<div id="bar"></div>
+<div class="app">
+  <div class="top">
+    <h1>光のTOEICタイマー</h1>
+  </div>
+  <div class="opts">
+    <label>1問 <input id="per" type="number" min="5" max="120" value="20"> 秒</label>
+    <label>光の強さ <input id="lit" type="range" min="5" max="60" value="18"></label>
+    <label><input id="auto" type="checkbox"> 時間切れで自動で次へ</label>
+  </div>
+  <div class="legend"><span><i style="background:var(--go)"></i>余裕</span><span><i style="background:var(--warn)"></i>残り10秒</span><span><i style="background:var(--stop)"></i>残り5秒</span><span>点滅＝時間切れ</span></div>
+  <div class="main" id="tap">
+    <div class="q">問題 <b id="qn">1</b></div>
+    <div id="sec">20</div>
+    <div id="hint">スタートを押して解き始めよう</div>
+  </div>
+  <div class="foot">
+    <button class="btn primary" id="go">スタート</button>
+    <button class="btn" id="pause" hidden>一時停止</button>
+    <button class="btn" id="end" hidden>終了</button>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const root=document.documentElement,body=document.body;
+let per=20,q=1,times=[],running=false,paused=false,start=0,pausedAt=0,raf=0,wake=null;
+const store={get(k,d){try{const v=localStorage.getItem('tt-'+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('tt-'+k,v)}catch(e){}}};
+$('per').value=store.get('per',20);$('lit').value=store.get('lit',18);$('auto').checked=store.get('auto','0')==='1';
+function setLit(){root.style.setProperty('--lit',$('lit').value/100)}
+setLit();
+$('per').addEventListener('change',()=>{let v=Math.max(5,Math.min(120,+$('per').value||20));$('per').value=v;store.set('per',v);if(!running)reset()});
+$('lit').addEventListener('input',()=>{setLit();store.set('lit',$('lit').value)});
+$('auto').addEventListener('change',()=>store.set('auto',$('auto').checked?'1':'0'));
+function color(left){
+  const c=left>10?'var(--go)':left>5?'var(--warn)':'var(--stop)';
+  root.style.setProperty('--glow',c);
+}
+function reset(){
+  per=+$('per').value||20;q=1;times=[];running=false;paused=false;cancelAnimationFrame(raf);
+  body.classList.remove('over');$('qn').textContent=1;$('sec').textContent=per;
+  $('bar').style.transform='scaleX(1)';color(per);
+  $('go').textContent='スタート';$('pause').hidden=true;$('end').hidden=true;
+  $('hint').textContent='スタートを押して解き始めよう';
+}
+async function lock(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+function begin(){
+  per=+$('per').value||20;running=true;paused=false;start=performance.now();
+  $('go').textContent='次の問題へ';$('pause').hidden=false;$('end').hidden=false;$('pause').textContent='一時停止';
+  $('hint').textContent='画面のどこかをタップ（またはスペースキー）で次へ';
+  lock();tick();
+}
+function tick(){
+  const el=(performance.now()-start)/1000,left=per-el;
+  if(left>0){
+    body.classList.remove('over');$('sec').textContent=Math.ceil(left);
+    $('bar').style.transform='scaleX('+(left/per)+')';color(left);
+  }else{
+    body.classList.add('over');$('sec').textContent='+'+Math.floor(-left);
+    $('bar').style.transform='scaleX(0)';
+    if($('auto').checked){next();if(!running)return}
+  }
+  raf=requestAnimationFrame(tick);
+}
+function next(){
+  if(!running||paused)return;
+  q++;$('qn').textContent=q;start=performance.now();
+}
+function togglePause(){
+  if(!running)return;
+  if(!paused){paused=true;pausedAt=performance.now();cancelAnimationFrame(raf);$('pause').textContent='再開';$('hint').textContent='一時停止中';}
+  else{paused=false;start+=performance.now()-pausedAt;$('pause').textContent='一時停止';$('hint').textContent='画面のどこかをタップ（またはスペースキー）で次へ';tick();}
+}
+function finish(){
+  try{wake&&wake.release()}catch(e){}
+  reset();
+}
+$('go').addEventListener('click',()=>running?next():begin());
+$('tap').addEventListener('click',()=>running?next():begin());
+$('pause').addEventListener('click',togglePause);
+$('end').addEventListener('click',finish);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();running?next():begin()}
+  else if(e.key==='p'||e.key==='P')togglePause();
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)lock()});
+reset();
+}
+</script>
+</body>
+</html>
