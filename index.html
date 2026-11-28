@@ -28,14 +28,14 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{min-height:100dvh;display:flex;flex-direction:column}
-#field{position:fixed;inset:0;background:var(--glow);opacity:var(--lit,.08);transition:background-color .6s;pointer-events:none;z-index:0}
-#bar{position:fixed;left:0;top:0;height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3;transition:background-color .6s}
+#field{position:fixed;inset:0;background:var(--glow);opacity:var(--lit,.08);pointer-events:none;z-index:0}
+#bar{position:fixed;left:0;top:0;height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3}
 /* 光の強さは時間の経過に合わせてスクリプトで少しずつ上げる（--lit） */
 body.over #field{animation:blink .5s steps(1) infinite}
 body.paused #field{animation:none}
 body.over #bar{background:var(--stop)}
 body.snap #field,body.snap #bar{transition:none}
-@keyframes blink{0%{opacity:.85;background:var(--stop)}50%{opacity:.12;background:var(--stop)}}
+@keyframes blink{0%{opacity:.9;background:var(--stop)}50%{opacity:.1;background:var(--stop)}}
 @media(prefers-reduced-motion:reduce){body.over #field{animation:blink 1.2s steps(1) infinite}}
 .top,.main,.foot{position:relative;z-index:2}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:22px max(5vw,16px) 8px}
@@ -123,12 +123,26 @@ $('auto').addEventListener('change',()=>store.set('auto',$('auto').checked?'1':'
 $('help').checked=store.get('help','0')==='1';
 function setHelp(){body.classList.toggle('nohelp',!$('help').checked);store.set('help',$('help').checked?'1':'0')}
 $('help').addEventListener('change',setHelp);setHelp();
+// テーマの3色を数値で持っておき、残り時間に合わせて色と明るさをなめらかに変える
+let pal=null;
+function readPal(){
+  const cs=getComputedStyle(root),hex=v=>{v=v.trim().replace('#','');return [0,2,4].map(i=>parseInt(v.slice(i,i+2),16))};
+  pal={go:hex(cs.getPropertyValue('--go')),warn:hex(cs.getPropertyValue('--warn')),stop:hex(cs.getPropertyValue('--stop'))};
+}
+const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));
+const clamp=x=>Math.min(1,Math.max(0,x));
 function color(left){
-  const ph=left>10?'go':left>5?'warn':'stop';
-  root.style.setProperty('--glow','var(--'+ph+')');
-  // 経過に合わせて光をじわじわ強く：始めはごく控えめ、終わりに向かって明るく
-  const p=running?Math.min(1,Math.max(0,1-left/per)):0;
-  body.style.setProperty('--lit',(.05+.5*p**1.6).toFixed(3));
+  if(!pal)readPal();
+  if(!running)left=per;
+  // 色：余裕→（残り10秒で）注意→（残り5秒で）警告へ、少しずつ移り変わる
+  let c;
+  if(left>10)c=mix(pal.go,pal.warn,clamp((per-left)/Math.max(per-10,.001)));
+  else if(left>5)c=mix(pal.warn,pal.stop,clamp((10-left)/5));
+  else c=pal.stop;
+  root.style.setProperty('--glow','rgb('+c.join(',')+')');
+  // 明るさ：始めはほぼ暗く、時間切れに向けてはっきり明るく
+  const p=running?clamp(1-left/per):0;
+  body.style.setProperty('--lit',(.03+.72*p**1.3).toFixed(3));
 }
 function reset(){
   per=+$('per').value||20;q=1;times=[];running=false;paused=false;body.classList.remove('paused');cancelAnimationFrame(raf);
@@ -189,7 +203,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const THEMES=[['forest-calm','Forest Calm'],['night-blue','Night Blue'],['ash-lavender','Ash Lavender'],['charcoal-minimal','Charcoal Minimal'],['deep-teal','Deep Teal']];
 function setTheme(id){
   if(!THEMES.some(t=>t[0]===id))id='charcoal-minimal';
-  root.dataset.ct=id;store.set('theme',id);
+  root.dataset.ct=id;store.set('theme',id);readPal();if(!running)color(per);
   document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
 }
 $('themes').innerHTML=THEMES.map(([id,name])=>'<button type="button" data-id="'+id+'"><span class="sw" data-ct="'+id+'"><i style="background:var(--go)"></i><i style="background:var(--warn)"></i><i style="background:var(--stop)"></i></span>'+name+'</button>').join('');
