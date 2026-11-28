@@ -63,7 +63,8 @@ body.over #sec{font-weight:700;color:var(--ink)}
 .btn{min-height:52px;padding:0 26px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:16px}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:180px}
 .btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
-.opts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:14px;color:var(--mute);padding:0 16px 8px;position:relative;z-index:2}
+.opts{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:14px;color:var(--mute)}
+body.nohelp .legend{display:none}body.nohelp #hint{visibility:hidden}
 .opts label{display:flex;align-items:center;gap:6px;min-height:44px}
 .opts input[type=number]{width:64px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mute);position:relative;z-index:2;padding-bottom:6px;flex-wrap:wrap}
@@ -78,11 +79,12 @@ body.over #sec{font-weight:700;color:var(--ink)}
     <h1 data-i18n="title">光のTOEICタイマー</h1>
     <button type="button" class="tbtn" id="tbtn" aria-expanded="false" aria-controls="settings" data-i18n="settings">設定</button>
   </div>
-  <div class="opts">
-    <label><span data-i18n="per">1問</span> <input id="per" type="number" min="5" max="120" value="20"> <span data-i18n="sec">秒</span></label>
-    <label><input id="auto" type="checkbox"> <span data-i18n="auto">時間切れで自動で次へ</span></label>
-  </div>
   <div class="settings" id="settings" hidden>
+    <div class="opts">
+      <label><span data-i18n="per">1問</span> <input id="per" type="number" min="5" max="120" value="20"> <span data-i18n="sec">秒</span></label>
+      <label><input id="auto" type="checkbox"> <span data-i18n="auto">時間切れで自動で次へ</span></label>
+      <label><input id="help" type="checkbox" checked> <span data-i18n="help">説明を表示</span></label>
+    </div>
     <div class="sgroup"><span class="slabel" data-i18n="color">色</span><div class="themes" id="themes" role="group"></div></div>
     <div class="sgroup"><span class="slabel" data-i18n="lang">言語</span><div class="themes" id="langs" role="group"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">English</button></div></div>
   </div>
@@ -104,9 +106,9 @@ const $=id=>document.getElementById(id);
 const root=document.documentElement,body=document.body;
 let hintKey='hStart',pauseKey='pause',lang='ja',per=20,q=1,times=[],running=false,paused=false,start=0,pausedAt=0,raf=0,wake=null;
 const I18N={
-  ja:{title:'光のTOEICタイマー',settings:'設定',per:'1問',sec:'秒',auto:'時間切れで自動で次へ',color:'色',lang:'言語',go:'余裕',warn:'残り10秒',stop:'残り5秒',blink:'点滅＝時間切れ',q:'問題',start:'スタート',end:'終了',pause:'一時停止',resume:'再開',
+  ja:{title:'光のTOEICタイマー',settings:'設定',per:'1問',sec:'秒',auto:'時間切れで自動で次へ',help:'説明を表示',color:'色',lang:'言語',go:'余裕',warn:'残り10秒',stop:'残り5秒',blink:'点滅＝時間切れ',q:'問題',start:'スタート',end:'終了',pause:'一時停止',resume:'再開',
     hStart:'スタートを押して解き始めよう',hTap:'画面のどこかをタップ（またはスペースキー）で次へ',hPaused:'一時停止中'},
-  en:{title:'Light TOEIC Timer',settings:'Settings',per:'Per question',sec:'sec',auto:'Auto-advance when time is up',color:'Color',lang:'Language',go:'Plenty of time',warn:'10 sec left',stop:'5 sec left',blink:'Flashing = time is up',q:'Question',start:'Start',end:'End',pause:'Pause',resume:'Resume',
+  en:{title:'Light TOEIC Timer',settings:'Settings',per:'Per question',sec:'sec',auto:'Auto-advance when time is up',help:'Show guide text',color:'Color',lang:'Language',go:'Plenty of time',warn:'10 sec left',stop:'5 sec left',blink:'Flashing = time is up',q:'Question',start:'Start',end:'End',pause:'Pause',resume:'Resume',
     hStart:'Press Start to begin',hTap:'Tap anywhere (or press Space) for the next question',hPaused:'Paused'}};
 const t=k=>I18N[lang][k];
 function setHint(k){hintKey=k;$('hint').textContent=t(k)}
@@ -115,6 +117,9 @@ const store={get(k,d){try{const v=localStorage.getItem('tt-'+k);return v===null?
 $('per').value=store.get('per',20);$('auto').checked=store.get('auto','0')==='1';
 $('per').addEventListener('change',()=>{let v=Math.max(5,Math.min(120,+$('per').value||20));$('per').value=v;store.set('per',v);if(!running)reset()});
 $('auto').addEventListener('change',()=>store.set('auto',$('auto').checked?'1':'0'));
+$('help').checked=store.get('help','1')==='1';
+function setHelp(){body.classList.toggle('nohelp',!$('help').checked);store.set('help',$('help').checked?'1':'0')}
+$('help').addEventListener('change',setHelp);setHelp();
 function color(left){
   const c=left>10?'var(--go)':left>5?'var(--warn)':'var(--stop)';
   root.style.setProperty('--glow',c);
