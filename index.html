@@ -32,11 +32,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bar{position:fixed;left:0;top:0;height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3}
 /* 光の強さは時間の経過に合わせてスクリプトで少しずつ上げる（--lit） */
 body.over #field{animation:blink .5s steps(1) infinite}
-body.paused #field{animation:none}
 body.over #bar{background:var(--stop)}
 body.snap #field,body.snap #bar{transition:none}
 @keyframes blink{0%{opacity:.9;background:var(--stop)}50%{opacity:.1;background:var(--stop)}}
 @media(prefers-reduced-motion:reduce){body.over #field{animation:blink 1.2s steps(1) infinite}}
+/* 一時停止中は、端末の設定にかかわらず点滅を止める */
+body.over.paused #field,body.paused #field{animation:none}
 .top,.main,.foot{position:relative;z-index:2}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:22px max(5vw,16px) 8px}
 h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
