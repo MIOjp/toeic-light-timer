@@ -1,19 +1,28 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-ct="night-blue">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>光のTOEICタイマー</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter+Tight:wght@300;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('tt-theme');if(t)document.documentElement.dataset.ct=t}catch(e){}</script>
 <style>
 /* VOICE: 静かで集中できる道具。音を出さず、視界の端でも分かる光だけで伝える
    IDEA: 信号機 — 青→黄→赤と色が変わり、時間切れで点滅する
    PICTURE: 画面全体が光のフィールド。上端から残り時間の帯が縮む
-   COLOUR and TYPE: 深い夜色の地に、緑青・琥珀・朱の光。Zen Kaku Gothic New + Inter Tight の数字
+   COLOUR and TYPE: 暗い地に低彩度の3色（余裕・注意・警告）。テーマは下の [data-ct] で切り替え。Zen Kaku Gothic New + Inter Tight の数字
    LAYOUT: 上に設定、中央に巨大な残り秒、下に「次へ」。結果は一列の表 */
-:root{color-scheme:dark;--bg:#0d1416;--ink:#eef4f2;--mute:#8fa3a0;--line:#24302f;
---go:#1fb89a;--warn:#f2a531;--stop:#ef4d3c;--glow:var(--go)}
+/* カラーテーマ：追加するときはここに1行足し、下のTHEMESに名前を足すだけ */
+[data-ct=forest-calm]{--bg:#121816;--ink:#E3E9E5;--go:#7FA08B;--warn:#B8A06A;--stop:#B97A7A}
+[data-ct=night-blue]{--bg:#131722;--ink:#E1E6EF;--go:#7E97B8;--warn:#B7A77A;--stop:#B88383}
+[data-ct=ash-lavender]{--bg:#18161D;--ink:#E7E2EA;--go:#8D95B3;--warn:#B9A883;--stop:#C08B95}
+[data-ct=charcoal-minimal]{--bg:#151515;--ink:#E8E8E8;--go:#8C9A92;--warn:#AFA186;--stop:#B88A8A}
+[data-ct=deep-teal]{--bg:#10191B;--ink:#DDE7E8;--go:#6F9C9D;--warn:#B5A678;--stop:#BD8484}
+/* テーマの5色から作る共通の色（文字の補助・枠線・ボタン面） */
+[data-ct]{--mute:#9aa3ad;--line:#2a303a;--panel:#1b202b;
+--mute:color-mix(in srgb,var(--ink) 62%,var(--bg));--line:color-mix(in srgb,var(--ink) 14%,var(--bg));--panel:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+:root{color-scheme:dark;--glow:var(--go)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -28,22 +37,28 @@ body.over #bar{background:var(--stop)}
 .top,.main,.foot{position:relative;z-index:2}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:22px max(5vw,16px) 8px}
 h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
-.seg{display:flex;gap:4px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg button{border:0;background:none;padding:0 14px;min-height:38px;border-radius:999px;font-size:14px;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--ink);color:#0d1416;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.themes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 16px 10px;position:relative;z-index:2}
+.themes button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:13px}
+.themes button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:700}
+.themes button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.sw{display:flex;align-items:center;gap:3px;padding:4px 5px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.sw i{width:9px;height:9px;border-radius:50%}
 .main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 16px;user-select:none;cursor:pointer}
 .q{font-size:17px;color:var(--mute)}
 .q b{color:var(--ink);font-family:"Inter Tight",sans-serif;font-size:22px}
 #sec{font-family:"Inter Tight",sans-serif;font-weight:300;font-size:clamp(120px,34vw,260px);line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
-body.over #sec{font-weight:700;color:#fff}
+body.over #sec{font-weight:700;color:var(--ink)}
 #hint{font-size:15px;color:var(--mute);min-height:1.6em}
 .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px 16px 28px}
-.btn{min-height:52px;padding:0 26px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-weight:700;font-size:16px}
-.btn.primary{background:var(--ink);color:#0d1416;border-color:var(--ink);min-width:180px}
+.btn{min-height:52px;padding:0 26px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:16px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:180px}
 .btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 .opts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:14px;color:var(--mute);padding:0 16px 8px;position:relative;z-index:2}
 .opts label{display:flex;align-items:center;gap:6px;min-height:44px}
-.opts input[type=number]{width:64px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0d1416;color:var(--ink)}
+.opts input[type=number]{width:64px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .opts input[type=range]{width:110px;accent-color:var(--go)}
 .legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mute);position:relative;z-index:2;padding-bottom:6px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
@@ -61,6 +76,7 @@ body.over #sec{font-weight:700;color:#fff}
     <label>光の強さ <input id="lit" type="range" min="5" max="60" value="18"></label>
     <label><input id="auto" type="checkbox"> 時間切れで自動で次へ</label>
   </div>
+  <div class="themes" id="themes" role="group" aria-label="カラーテーマ"></div>
   <div class="legend"><span><i style="background:var(--go)"></i>余裕</span><span><i style="background:var(--warn)"></i>残り10秒</span><span><i style="background:var(--stop)"></i>残り5秒</span><span>点滅＝時間切れ</span></div>
   <div class="main" id="tap">
     <div class="q">問題 <b id="qn">1</b></div>
@@ -138,6 +154,15 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='p'||e.key==='P')togglePause();
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)lock()});
+const THEMES=[['forest-calm','Forest Calm'],['night-blue','Night Blue'],['ash-lavender','Ash Lavender'],['charcoal-minimal','Charcoal Minimal'],['deep-teal','Deep Teal']];
+function setTheme(id){
+  if(!THEMES.some(t=>t[0]===id))id='night-blue';
+  root.dataset.ct=id;store.set('theme',id);
+  document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+}
+$('themes').innerHTML=THEMES.map(([id,name])=>'<button type="button" data-id="'+id+'"><span class="sw" data-ct="'+id+'"><i style="background:var(--go)"></i><i style="background:var(--warn)"></i><i style="background:var(--stop)"></i></span>'+name+'</button>').join('');
+$('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.id)});
+setTheme(store.get('theme','night-blue'));
 reset();
 }
 </script>
