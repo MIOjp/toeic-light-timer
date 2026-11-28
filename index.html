@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-ct="night-blue">
+<html lang="ja" data-ct="charcoal-minimal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -84,7 +84,7 @@ body.nohelp .legend{display:none}body.nohelp #hint{visibility:hidden}
     <div class="opts">
       <label><span data-i18n="per">1問</span> <input id="per" type="number" min="5" max="120" value="20"> <span data-i18n="sec">秒</span></label>
       <label><input id="auto" type="checkbox"> <span data-i18n="auto">時間切れで自動で次へ</span></label>
-      <label><input id="help" type="checkbox" checked> <span data-i18n="help">説明を表示</span></label>
+      <label><input id="help" type="checkbox"> <span data-i18n="help">説明を表示</span></label>
     </div>
     <div class="sgroup"><span class="slabel" data-i18n="color">色</span><div class="themes" id="themes" role="group"></div></div>
     <div class="sgroup"><span class="slabel" data-i18n="lang">言語</span><div class="themes" id="langs" role="group"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">English</button></div></div>
@@ -118,7 +118,7 @@ const store={get(k,d){try{const v=localStorage.getItem('tt-'+k);return v===null?
 $('per').value=store.get('per',20);$('auto').checked=store.get('auto','0')==='1';
 $('per').addEventListener('change',()=>{let v=Math.max(5,Math.min(120,+$('per').value||20));$('per').value=v;store.set('per',v);if(!running)reset()});
 $('auto').addEventListener('change',()=>store.set('auto',$('auto').checked?'1':'0'));
-$('help').checked=store.get('help','1')==='1';
+$('help').checked=store.get('help','0')==='1';
 function setHelp(){body.classList.toggle('nohelp',!$('help').checked);store.set('help',$('help').checked?'1':'0')}
 $('help').addEventListener('change',setHelp);setHelp();
 function color(left){
@@ -183,13 +183,13 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)lock()});
 const THEMES=[['forest-calm','Forest Calm'],['night-blue','Night Blue'],['ash-lavender','Ash Lavender'],['charcoal-minimal','Charcoal Minimal'],['deep-teal','Deep Teal']];
 function setTheme(id){
-  if(!THEMES.some(t=>t[0]===id))id='night-blue';
+  if(!THEMES.some(t=>t[0]===id))id='charcoal-minimal';
   root.dataset.ct=id;store.set('theme',id);
   document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
 }
 $('themes').innerHTML=THEMES.map(([id,name])=>'<button type="button" data-id="'+id+'"><span class="sw" data-ct="'+id+'"><i style="background:var(--go)"></i><i style="background:var(--warn)"></i><i style="background:var(--stop)"></i></span>'+name+'</button>').join('');
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.id)});
-setTheme(store.get('theme','night-blue'));
+setTheme(store.get('theme','charcoal-minimal'));
 function setLang(l){
   lang=I18N[l]?l:'ja';root.lang=lang;store.set('lang',lang);
   document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
