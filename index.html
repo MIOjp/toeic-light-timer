@@ -93,13 +93,13 @@ function reset(){
   per=+$('per').value||20;q=1;times=[];running=false;paused=false;cancelAnimationFrame(raf);
   body.classList.remove('over');$('qn').textContent=1;$('sec').textContent=per;
   $('bar').style.transform='scaleX(1)';color(per);
-  $('go').textContent='スタート';$('pause').hidden=true;$('end').hidden=true;
+  $('go').hidden=false;$('go').textContent='スタート';$('pause').hidden=true;$('end').hidden=true;
   $('hint').textContent='スタートを押して解き始めよう';
 }
 async function lock(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function begin(){
   per=+$('per').value||20;running=true;paused=false;start=performance.now();
-  $('go').textContent='次の問題へ';$('pause').hidden=false;$('end').hidden=false;$('pause').textContent='一時停止';
+  $('go').hidden=true;$('pause').hidden=false;$('end').hidden=false;$('pause').textContent='一時停止';
   $('hint').textContent='画面のどこかをタップ（またはスペースキー）で次へ';
   lock();tick();
 }
@@ -128,7 +128,7 @@ function finish(){
   try{wake&&wake.release()}catch(e){}
   reset();
 }
-$('go').addEventListener('click',()=>running?next():begin());
+$('go').addEventListener('click',e=>{e.stopPropagation();if(!running)begin()});
 $('tap').addEventListener('click',()=>running?next():begin());
 $('pause').addEventListener('click',togglePause);
 $('end').addEventListener('click',finish);
