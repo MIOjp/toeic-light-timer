@@ -28,17 +28,14 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{min-height:100dvh;display:flex;flex-direction:column}
-#field{position:fixed;inset:0;background:var(--glow);opacity:var(--lit,.08);transition:background-color .6s,opacity .6s;pointer-events:none;z-index:0}
+#field{position:fixed;inset:0;background:var(--glow);opacity:var(--lit,.08);transition:background-color .6s;pointer-events:none;z-index:0}
 #bar{position:fixed;left:0;top:0;height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3;transition:background-color .6s}
-/* 残り時間が減るほど光を強く：余裕は控えめ、注意で明るく、警告でさらに明るく呼吸する */
-body[data-ph=go]{--lit:.08}body[data-ph=warn]{--lit:.3}body[data-ph=stop]{--lit:.5}
-body[data-ph=stop] #field{animation:breathe 1s ease-in-out infinite}
-@keyframes breathe{50%{opacity:.25}}
+/* 光の強さは時間の経過に合わせてスクリプトで少しずつ上げる（--lit） */
 body.over #field{animation:blink .5s steps(1) infinite}
 body.over #bar{background:var(--stop)}
 body.snap #field,body.snap #bar{transition:none}
 @keyframes blink{0%{opacity:.85;background:var(--stop)}50%{opacity:.12;background:var(--stop)}}
-@media(prefers-reduced-motion:reduce){body[data-ph=stop] #field{animation:none}body.over #field{animation:blink 1.2s steps(1) infinite}}
+@media(prefers-reduced-motion:reduce){body.over #field{animation:blink 1.2s steps(1) infinite}}
 .top,.main,.foot{position:relative;z-index:2}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:22px max(5vw,16px) 8px}
 h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
@@ -128,7 +125,9 @@ $('help').addEventListener('change',setHelp);setHelp();
 function color(left){
   const ph=left>10?'go':left>5?'warn':'stop';
   root.style.setProperty('--glow','var(--'+ph+')');
-  body.dataset.ph=running?ph:'';
+  // 経過に合わせて光をじわじわ強く：始めはごく控えめ、終わりに向かって明るく
+  const p=running?Math.min(1,Math.max(0,1-left/per)):0;
+  body.style.setProperty('--lit',(.05+.5*p**1.6).toFixed(3));
 }
 function reset(){
   per=+$('per').value||20;q=1;times=[];running=false;paused=false;cancelAnimationFrame(raf);
