@@ -32,13 +32,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #field{position:fixed;inset:0;background:var(--glow);opacity:var(--lit,.08);pointer-events:none;z-index:0}
 #bar{position:fixed;left:0;top:0;height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3}
 /* 光の強さは時間の経過に合わせてスクリプトで少しずつ上げる（--lit） */
-body.over #field{animation:blink .5s steps(1) infinite}
+/* 時間切れの点滅はスクリプトで秒カウントと同期（1秒に1回：前半0.5秒点灯・後半0.5秒消灯） */
+body.over #field{background:var(--stop);opacity:.1}
+body.over.flash #field{opacity:.9}
 body.over #bar{background:var(--stop)}
 body.snap #field,body.snap #bar{transition:none}
-@keyframes blink{0%{opacity:.9;background:var(--stop)}50%{opacity:.1;background:var(--stop)}}
-@media(prefers-reduced-motion:reduce){body.over #field{animation:blink 1.2s steps(1) infinite}}
-/* 一時停止中は、端末の設定にかかわらず点滅を止める */
-body.over.paused #field,body.paused #field{animation:none}
+@media(prefers-reduced-motion:reduce){body.over.flash #field{opacity:.5}}
+/* 一時停止中は点滅を止める */
+body.paused #field{opacity:var(--lit,.08)}
 .top,.main,.foot{position:relative;z-index:2}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:22px max(5vw,16px) 8px}
 h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
@@ -148,7 +149,7 @@ function color(left){
 }
 function reset(){
   per=+$('per').value||20;q=1;times=[];running=false;paused=false;body.classList.remove('paused');cancelAnimationFrame(raf);
-  body.classList.remove('over');$('qn').textContent=1;$('sec').textContent=per;
+  body.classList.remove('over','flash');$('qn').textContent=1;$('sec').textContent=per;
   $('bar').style.transform='scaleX(1)';color(per);
   $('go').hidden=false;$('pause').hidden=true;$('end').hidden=true;
   setHint('hStart');setPause('pause');
@@ -163,12 +164,12 @@ function begin(){
 function tick(){
   const el=(performance.now()-start)/1000,left=per-el;
   if(left>0){
-    body.classList.remove('over');$('sec').textContent=Math.ceil(left);
+    body.classList.remove('over','flash');$('sec').textContent=Math.ceil(left);
     $('bar').style.transform='scaleX('+(left/per)+')';color(left);
   }else if($('auto').checked){
     next();
   }else{
-    body.classList.add('over');$('sec').textContent='+'+Math.floor(-left);
+    body.classList.add('over');body.classList.toggle('flash',(-left)%1<.5);$('sec').textContent='+'+Math.floor(-left);
     $('bar').style.transform='scaleX(0)';
   }
   raf=requestAnimationFrame(tick);
@@ -179,13 +180,13 @@ function next(){
   snap();
 }
 function snap(){
-  body.classList.add('snap');body.classList.remove('over');
+  body.classList.add('snap');body.classList.remove('over','flash');
   color(per);$('bar').style.transform='scaleX(1)';$('sec').textContent=per;
   requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('snap')));
 }
 function togglePause(){
   if(!running)return;
-  if(!paused){paused=true;body.classList.add('paused');pausedAt=performance.now();cancelAnimationFrame(raf);setPause('resume');setHint('hPaused');}
+  if(!paused){paused=true;body.classList.add('paused');body.classList.remove('flash');pausedAt=performance.now();cancelAnimationFrame(raf);setPause('resume');setHint('hPaused');}
   else{paused=false;body.classList.remove('paused');start+=performance.now()-pausedAt;setPause('pause');setHint('hTap');tick();}
 }
 function finish(){
