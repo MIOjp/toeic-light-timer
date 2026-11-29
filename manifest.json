@@ -1,0 +1,17 @@
+{
+  "name": "Light TOEIC Timer",
+  "short_name": "TOEIC Timer",
+  "description": "音を出さず、光で残り時間を伝えるTOEIC用タイマー",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#151515",
+  "theme_color": "#151515",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

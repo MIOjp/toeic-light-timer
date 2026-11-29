@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Light TOEIC Timer</title>
 <meta name="okiba-verification" content="okiba-9ca646e92fe5e4aa711ae777f83cba01">
+<!-- ホーム画面に追加してアプリのように開くための設定（PWA） -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="TOEIC Timer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter+Tight:wght@300;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('tt-theme');if(t)document.documentElement.dataset.ct=t}catch(e){}</script>
@@ -207,6 +217,8 @@ const THEMES=[['forest-calm','Forest Calm'],['night-blue','Night Blue'],['ash-la
 function setTheme(id){
   if(!THEMES.some(t=>t[0]===id))id='charcoal-minimal';
   root.dataset.ct=id;store.set('theme',id);readPal();if(!running)color(per);
+  // アプリとして開いたときの上端の色をテーマの背景色に合わせる
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(root).getPropertyValue('--bg').trim();
   document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
 }
 $('themes').innerHTML=THEMES.map(([id,name])=>'<button type="button" data-id="'+id+'"><span class="sw" data-ct="'+id+'"><i style="background:var(--go)"></i><i style="background:var(--warn)"></i><i style="background:var(--stop)"></i></span>'+name+'</button>').join('');
@@ -223,6 +235,8 @@ $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 setLang(store.get('lang','ja'));
 $('tbtn').addEventListener('click',()=>{const open=$('settings').hidden;$('settings').hidden=!open;$('tbtn').setAttribute('aria-expanded',open)});
 reset();
+// オフラインでも開けるようにする
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 </body>
