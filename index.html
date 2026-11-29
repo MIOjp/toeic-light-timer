@@ -17,6 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="TOEIC Timer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter+Tight:wght@300;700&display=swap" rel="stylesheet">
+<script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 <script>try{var t=localStorage.getItem('tt-theme');if(t)document.documentElement.dataset.ct=t}catch(e){}</script>
 <style>
 /* VOICE: 静かで集中できる道具。音を出さず、視界の端でも分かる光だけで伝える
@@ -76,6 +77,9 @@ h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
 body.over #sec{font-weight:700;color:var(--ink)}
 #hint{font-size:15px;color:var(--mute);min-height:1.6em}
 .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px 16px 28px}
+/* ホーム画面から開いたとき（アプリ表示）は、ボタンを少し上げて押しやすくする */
+@media(display-mode:standalone){.foot{padding-bottom:64px}}
+.standalone .foot{padding-bottom:64px}
 .btn{min-height:52px;padding:0 26px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:16px}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:180px}
 .btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
