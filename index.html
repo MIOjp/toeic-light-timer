@@ -2,7 +2,7 @@
 <html lang="ja" data-ct="charcoal-minimal">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Light TOEIC Timer</title>
 <meta name="okiba-verification" content="okiba-9ca646e92fe5e4aa711ae777f83cba01">
 <!-- ホーム画面に追加してアプリのように開くための設定（PWA） -->
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TOEIC Timer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter+Tight:wght@300;700&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 button{font:inherit;color:inherit;cursor:pointer}
 .app{min-height:100dvh;display:flex;flex-direction:column}
 #field{position:fixed;inset:0;background:var(--glow);opacity:var(--lit,.08);pointer-events:none;z-index:0}
-#bar{position:fixed;left:0;top:0;height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3}
+#bar{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3}
 /* 光の強さは時間の経過に合わせてスクリプトで少しずつ上げる（--lit） */
 /* 時間切れの点滅はスクリプトで秒カウントと同期（1秒に1回：前半0.5秒点灯・後半0.5秒消灯） */
 body.over #field{background:var(--stop);opacity:.1}
@@ -52,7 +52,7 @@ body.snap #field,body.snap #bar{transition:none}
 /* 一時停止中は点滅を止める */
 body.paused #field{opacity:var(--lit,.08)}
 .top,.main,.foot{position:relative;z-index:2}
-.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:22px max(5vw,16px) 8px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 8px max(5vw,16px,env(safe-area-inset-left,0px))}
 h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
 .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg button{border:0;background:none;padding:0 14px;min-height:38px;border-radius:999px;font-size:14px;color:var(--mute)}
@@ -76,10 +76,10 @@ h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.02em}
 #sec{font-family:"Inter Tight",sans-serif;font-weight:300;font-size:clamp(120px,34vw,260px);line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
 body.over #sec{font-weight:700;color:var(--ink)}
 #hint{font-size:15px;color:var(--mute);min-height:1.6em}
-.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px 16px 28px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px 16px max(28px,calc(env(safe-area-inset-bottom,0px) + 12px))}
 /* ホーム画面から開いたとき（アプリ表示）は、ボタンを少し上げて押しやすくする */
-@media(display-mode:standalone){.foot{padding-bottom:64px}}
-.standalone .foot{padding-bottom:64px}
+@media(display-mode:standalone){.foot{padding-bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 40px))}}
+.standalone .foot{padding-bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 40px))}
 .btn{min-height:52px;padding:0 26px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:16px}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:180px}
 .btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
