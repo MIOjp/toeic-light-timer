@@ -2,7 +2,7 @@
 <html lang="ja" data-ct="charcoal-minimal">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Light TOEIC Timer</title>
 <meta name="okiba-verification" content="okiba-9ca646e92fe5e4aa711ae777f83cba01">
 <!-- ホーム画面に追加してアプリのように開くための設定（PWA） -->
@@ -40,7 +40,7 @@
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
-.app{height:100%;height:100dvh;overflow-y:auto;overscroll-behavior:none;display:flex;flex-direction:column;touch-action:manipulation}
+.app{height:100%;height:100dvh;overflow-y:auto;overscroll-behavior:none;display:flex;flex-direction:column;touch-action:pan-y}
 #field{position:fixed;inset:0;background:var(--glow);opacity:var(--lit,.08);pointer-events:none;z-index:0}
 #bar{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:10px;width:100%;background:var(--glow);transform-origin:left;box-shadow:0 0 24px var(--glow);z-index:3}
 /* 光の強さは時間の経過に合わせてスクリプトで少しずつ上げる（--lit） */
@@ -240,6 +240,9 @@ $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 setLang(store.get('lang','ja'));
 $('tbtn').addEventListener('click',()=>{const open=$('settings').hidden;$('settings').hidden=!open;$('tbtn').setAttribute('aria-expanded',open)});
 reset();
+// 指でつまんで拡大・縮小できないようにする（iPhoneは上の設定を無視するので、ここで止める）
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 // オフラインでも開けるようにする
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
