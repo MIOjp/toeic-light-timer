@@ -88,6 +88,15 @@ body.over #sec{font-weight:700;color:var(--ink)}
 body.nohelp .legend{display:none}body.nohelp #hint{visibility:hidden}
 .opts label{display:flex;align-items:center;gap:6px;min-height:44px}
 .opts input[type=number]{width:64px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tops{display:flex;gap:6px;align-items:center}
+#appbtn{padding:0;width:40px;font-size:18px}
+.tbtn[hidden]{display:none}
+dialog{max-width:min(360px,calc(100vw - 32px));border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:20px 22px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-size:17px;margin:0 0 8px}
+dialog p{font-size:14px;color:var(--mute);margin:0 0 10px}
+dialog ol{margin:0 0 16px;padding-left:1.3em;font-size:15px;display:grid;gap:6px}
+dialog .btn{width:100%;min-height:46px}
 .legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mute);position:relative;z-index:2;padding-bottom:6px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 </style>
@@ -98,8 +107,18 @@ body.nohelp .legend{display:none}body.nohelp #hint{visibility:hidden}
 <div class="app">
   <div class="top">
     <h1 data-i18n="title">Light TOEIC Timer</h1>
-    <button type="button" class="tbtn" id="tbtn" aria-expanded="false" aria-controls="settings" data-i18n="settings">設定</button>
+    <div class="tops">
+      <button type="button" class="tbtn" id="appbtn" hidden aria-label="アプリとして使う" title="アプリとして使う">📱</button>
+      <button type="button" class="tbtn" id="tbtn" aria-expanded="false" aria-controls="settings" data-i18n="settings">設定</button>
+    </div>
   </div>
+  <!-- 「アプリとして使う」を押したときだけ出る説明（ホーム画面への追加手順） -->
+  <dialog id="appdlg" aria-labelledby="apptitle">
+    <h2 id="apptitle" data-i18n="appTitle">ホーム画面に追加</h2>
+    <p data-i18n="appWhy">ホーム画面のアイコンから開くと、URLバーのない全画面で使えます。</p>
+    <ol id="appsteps"></ol>
+    <button type="button" class="btn" id="appclose" data-i18n="close">閉じる</button>
+  </dialog>
   <div class="settings" id="settings" hidden>
     <div class="opts">
       <label><span data-i18n="per">1問</span> <input id="per" type="number" min="5" max="120" value="20"> <span data-i18n="sec">秒</span></label>
@@ -128,9 +147,15 @@ const root=document.documentElement,body=document.body;
 let hintKey='hStart',pauseKey='pause',lang='ja',per=20,q=1,times=[],running=false,paused=false,start=0,pausedAt=0,raf=0,wake=null;
 const I18N={
   ja:{title:'Light TOEIC Timer',settings:'設定',per:'1問',sec:'秒',auto:'時間切れで自動で次へ',help:'説明を表示',color:'色',lang:'言語',go:'余裕',warn:'残り10秒',stop:'残り5秒',blink:'点滅＝時間切れ',q:'問題',start:'スタート',end:'終了',pause:'一時停止',resume:'再開',
-    hStart:'スタートを押して解き始めよう',hTap:'画面のどこかをタップ（またはスペースキー）で次へ',hPaused:'一時停止中'},
+    hStart:'スタートを押して解き始めよう',hTap:'画面のどこかをタップ（またはスペースキー）で次へ',hPaused:'一時停止中',
+    app:'アプリとして使う',appTitle:'ホーム画面に追加',appWhy:'ホーム画面のアイコンから開くと、URLバーのない全画面で使えます。',close:'閉じる',
+    iosSteps:['画面下（または上）の共有ボタン <b>⬆︎</b> をタップ','メニューを下にスクロールして「<b>ホーム画面に追加</b>」をタップ','右上の「<b>追加</b>」をタップ'],
+    andSteps:['右上のメニュー <b>⋮</b> をタップ','「<b>ホーム画面に追加</b>」または「<b>アプリをインストール</b>」をタップ','「<b>追加</b>」「<b>インストール</b>」をタップ']},
   en:{title:'Light TOEIC Timer',settings:'Settings',per:'Per question',sec:'sec',auto:'Auto-advance when time is up',help:'Show guide text',color:'Color',lang:'Language',go:'Plenty of time',warn:'10 sec left',stop:'5 sec left',blink:'Flashing = time is up',q:'Question',start:'Start',end:'End',pause:'Pause',resume:'Resume',
-    hStart:'Press Start to begin',hTap:'Tap anywhere (or press Space) for the next question',hPaused:'Paused'}};
+    hStart:'Press Start to begin',hTap:'Tap anywhere (or press Space) for the next question',hPaused:'Paused',
+    app:'Use as an app',appTitle:'Add to Home Screen',appWhy:'Open it from the home screen icon to use it full screen, without the address bar.',close:'Close',
+    iosSteps:['Tap the Share button <b>⬆︎</b>','Scroll down and tap “<b>Add to Home Screen</b>”','Tap “<b>Add</b>”'],
+    andSteps:['Tap the menu <b>⋮</b> at the top right','Tap “<b>Add to Home screen</b>” or “<b>Install app</b>”','Tap “<b>Add</b>” / “<b>Install</b>”']}};
 const t=k=>I18N[lang][k];
 function setHint(k){hintKey=k;$('hint').textContent=t(k)}
 function setPause(k){pauseKey=k;$('pause').textContent=t(k)}
@@ -213,7 +238,7 @@ $('tap').addEventListener('click',()=>running?next():begin());
 $('pause').addEventListener('click',togglePause);
 $('end').addEventListener('click',finish);
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT')return;
+  if(e.target.tagName==='INPUT'||$('appdlg').open)return;
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();running?next():begin()}
   else if(e.key==='p'||e.key==='P')togglePause();
 });
@@ -233,13 +258,31 @@ function setLang(l){
   lang=I18N[l]?l:'ja';root.lang=lang;store.set('lang',lang);
   document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
   document.title=t('title');$('themes').setAttribute('aria-label',t('color'));$('langs').setAttribute('aria-label',t('lang'));
-  $('hint').textContent=t(hintKey);$('pause').textContent=t(pauseKey);
+  $('appbtn').setAttribute('aria-label',t('app'));$('appbtn').title=t('app');$('hint').textContent=t(hintKey);$('pause').textContent=t(pauseKey);
   document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
 }
 $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.lang)});
 setLang(store.get('lang','ja'));
 $('tbtn').addEventListener('click',()=>{const open=$('settings').hidden;$('settings').hidden=!open;$('tbtn').setAttribute('aria-expanded',open)});
 reset();
+// 「アプリとして使う」ボタン：スマホのブラウザで開いているときだけ出す（PCやホーム画面から開いたときは出さない）
+{
+  const isApp=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+  const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const isPhone=matchMedia('(pointer:coarse)').matches;
+  let installEvt=null;
+  if(!isApp&&isPhone)$('appbtn').hidden=false;
+  // Androidのchromeなどは、ボタン1つで追加ダイアログを出せる
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!isApp)$('appbtn').hidden=false});
+  addEventListener('appinstalled',()=>{$('appbtn').hidden=true});
+  $('appbtn').addEventListener('click',async()=>{
+    if(installEvt){installEvt.prompt();const r=await installEvt.userChoice.catch(()=>null);installEvt=null;if(r&&r.outcome==='accepted')$('appbtn').hidden=true;return}
+    $('appsteps').innerHTML=t(isIOS?'iosSteps':'andSteps').map(s=>'<li>'+s+'</li>').join('');
+    $('appdlg').showModal();
+  });
+  $('appclose').addEventListener('click',()=>$('appdlg').close());
+  $('appdlg').addEventListener('click',e=>{const r=$('appdlg').getBoundingClientRect();if(e.target===$('appdlg')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$('appdlg').close()});
+}
 // 指でつまんで拡大・縮小できないようにする（iPhoneは上の設定を無視するので、ここで止める）
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
